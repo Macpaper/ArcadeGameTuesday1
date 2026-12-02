@@ -12,6 +12,8 @@ export default class Player {
         this.mouseY = 0;
         this.keyMap = new Map();
 
+        this.score = 0;
+
         this.health = 100;
         this.invincible = false;
         this.hit_timer = 0;
@@ -40,6 +42,11 @@ export default class Player {
                 // get reference to game, add bullet object to bullet_list 
                 this.game.bullet_list.push(bullet);
                 this.bullet_timer = Date.now();
+                if (this.score > 5) {
+                    let bullet = new Bullet(this.game, this.x, this.y, this.mouseX + 50, this.mouseY);
+                    // get reference to game, add bullet object to bullet_list 
+                    this.game.bullet_list.push(bullet);
+                }
             }
         }
 

@@ -7,6 +7,7 @@ export default class Game {
         this.G_HEIGHT = height;
 
         this.player1 = new Player(this);
+        this.gameState = "play"; // play, game_over, pause, start_game
 
         this.enemy_list = [];
         this.bullet_list = [];
@@ -14,6 +15,19 @@ export default class Game {
     }
     // logical updates - movement, interactions, etc
     update() {
+        switch (this.gameState) {
+            case "play":
+                this.statePlay();
+                break;
+            case "game_over":
+                break;
+            case "pause":
+                break;
+            case "start_game":
+                break;
+        }
+    }
+    statePlay() {
         let temp_enemy_list = [];
         for (let e of this.enemy_list) {
             if (!e.dead) {
@@ -45,6 +59,7 @@ export default class Game {
                 if (this.circleRect(b.x, b.y, b.radius, e.x, e.y, e.width, e.height)) {
                     b.dead = true;
                     e.health -= 1;
+                    this.player1.score += 1;
                 }
             }
             if (this.rectRect(this.player1.x, this.player1.y, this.player1.width, this.player1.height, e.x, e.y, e.width, e.height)) {
@@ -52,6 +67,9 @@ export default class Game {
                     this.player1.hit_timer = Date.now();
                     this.player1.health -= 10;
                     this.player1.invincible = true;
+                    if (this.player1.health <= 0) {
+                        this.gameState = "game_over";
+                    }
                 }
             }
         }
@@ -59,6 +77,22 @@ export default class Game {
     }
     // anything related to graphics/drawing
     draw(ctx) {
+        switch (this.gameState) {
+            case "play":
+                this.drawPlay(ctx);
+                break;
+            case "game_over":
+                this.drawGameOver(ctx);
+                break;
+        }
+    }
+    drawGameOver(ctx) {
+        ctx.fillStyle = "grey";
+        ctx.fillRect(0, 0, this.G_WIDTH, this.G_HEIGHT);
+        ctx.fillStyle = "black";
+        ctx.fillText("GAME OVER", this.G_WIDTH/2, this.G_HEIGHT/2);
+    }
+    drawPlay(ctx) {
         ctx.fillStyle = "purple";
         ctx.fillRect(0, 0, this.G_WIDTH, this.G_HEIGHT);
 
@@ -70,7 +104,6 @@ export default class Game {
         for (let i = 0; i < this.bullet_list.length; i++) {
             this.bullet_list[i].draw(ctx);
         }
-
     }
     rectRect(x1, y1, w1, h1, x2, y2, w2, h2) {
         return (y1 + h1 > y2 && y1 < y2 + h2 && x1 + w1 > x2 && x1 < x2 + w2);
