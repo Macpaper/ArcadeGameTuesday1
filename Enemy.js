@@ -9,6 +9,7 @@ export default class Enemy {
         this.dx = Math.random() * 20 - 10; // random [-10, 10]
         this.dy = Math.random() * 20 - 10; // 
         this.dead = false;
+        this.health = 3;
     }
     update() {
         this.x += this.dx;
@@ -20,6 +21,10 @@ export default class Enemy {
         } 
         if (this.y < 0 || this.y > this.game.G_HEIGHT) {
             this.dy *= -1;
+        }
+
+        if (this.health <= 0) {
+            this.dead = true;
         }
     }
     draw(ctx) {

@@ -10,6 +10,7 @@ export default class Bullet {
         this.dy = dy;
         this.radius = 10;
         this.color = "yellow";
+        this.dead = false;
     }
     update() {
         this.x += this.dx;

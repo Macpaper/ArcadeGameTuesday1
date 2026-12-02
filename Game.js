@@ -22,6 +22,14 @@ export default class Game {
         }
         this.enemy_list = temp_enemy_list;
 
+        let temp_bullet_list = [];
+        for (let b of this.bullet_list) {
+            if (!b.dead) {
+                temp_bullet_list.push(b);
+            }
+        }
+        this.bullet_list = temp_bullet_list;
+
         this.player1.update();
         // update all enemies here
         for (let i = 0; i < this.enemy_list.length; i++) {
@@ -35,10 +43,19 @@ export default class Game {
         for (let e of this.enemy_list) {
             for (let b of this.bullet_list) {
                 if (this.circleRect(b.x, b.y, b.radius, e.x, e.y, e.width, e.height)) {
-                    e.dead = true;
+                    b.dead = true;
+                    e.health -= 1;
+                }
+            }
+            if (this.rectRect(this.player1.x, this.player1.y, this.player1.width, this.player1.height, e.x, e.y, e.width, e.height)) {
+                if (!this.player1.invincible) {
+                    this.player1.hit_timer = Date.now();
+                    this.player1.health -= 10;
+                    this.player1.invincible = true;
                 }
             }
         }
+
     }
     // anything related to graphics/drawing
     draw(ctx) {
@@ -54,6 +71,9 @@ export default class Game {
             this.bullet_list[i].draw(ctx);
         }
 
+    }
+    rectRect(x1, y1, w1, h1, x2, y2, w2, h2) {
+        return (y1 + h1 > y2 && y1 < y2 + h2 && x1 + w1 > x2 && x1 < x2 + w2);
     }
     // Return true if collision. False if none.
     circleRect(cx, cy, radius, rx, ry, rw, rh) {

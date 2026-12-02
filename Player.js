@@ -12,6 +12,11 @@ export default class Player {
         this.mouseY = 0;
         this.keyMap = new Map();
 
+        this.health = 100;
+        this.invincible = false;
+        this.hit_timer = 0;
+        this.hit_delay = 1000;
+        
         this.bullet_timer = Date.now(); // 1713812387150102
         this.initUserInput();
     }
@@ -38,6 +43,10 @@ export default class Player {
             }
         }
 
+        if (this.invincible && Date.now() - this.hit_timer > this.hit_delay) {
+            this.invincible = false;
+        }
+
         // Boundaries - play can't escape screen
         if (this.x < 0) {
             this.x = 0;
@@ -55,6 +64,15 @@ export default class Player {
     draw(ctx) {
         ctx.fillStyle = "red";
         ctx.fillRect(this.x, this.y, this.width, this.height);
+        if (this.invincible) {
+            ctx.fillStyle = "rgba(250, 250, 250, 0.5)";
+            ctx.fillRect(this.x, this.y, this.width, this.height);
+        }
+        ctx.fillStyle = "red";
+        let healthBarWidth = this.game.G_WIDTH / 10;
+        ctx.fillRect(this.game.G_WIDTH - healthBarWidth*1.5, this.game.G_HEIGHT * 1/10, healthBarWidth, healthBarWidth/5);
+        ctx.fillStyle = "green";
+        ctx.fillRect(this.game.G_WIDTH - healthBarWidth*1.5, this.game.G_HEIGHT * 1/10, healthBarWidth * this.health/100, healthBarWidth/5);
     }
     initUserInput() {
         let p = this;
